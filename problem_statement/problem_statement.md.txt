@@ -1,0 +1,71 @@
+# Problem Statement: UART Receiver Timing Bug
+
+## 1. Objective
+
+Debug a UART receiver implemented in Verilog HDL that receives incorrect data due to an error in its sampling timing.
+
+Identify the root cause of the issue, modify the RTL implementation, and verify the corrected design using a SystemVerilog testbench.
+
+## 2. Design Specifications
+
+Design a UART receiver with the following specifications:
+
+| Parameter | Specification |
+|---|---|
+| Clock Frequency | 50 MHz |
+| Baud Rate | 115200 |
+| Data Bits | 8 |
+| Parity | None |
+| Stop Bits | 1 |
+| Communication | Asynchronous Serial |
+| FSM States | IDLE, START, DATA |
+
+## 3. Observed Problem
+
+The transmitter sends:
+
+`TX_DATA = 8'hA5`
+
+However, the receiver captures:
+
+`RX_DATA = 8'hD2`
+
+The received data does not match the transmitted data.
+
+## 4. Initial RTL Behaviour
+
+The receiver detects the falling edge of the RX signal and moves from IDLE to START.
+
+The START state waits for a complete bit period before entering the DATA state.
+
+The DATA state then waits for another complete bit period before sampling the first data bit.
+
+This timing behaviour may cause the receiver to sample the incoming data at incorrect positions.
+
+## 5. Debugging Tasks
+
+1. Calculate the clock period and UART bit period.
+2. Determine the number of clock cycles required for one UART bit.
+3. Calculate the half-bit sampling delay.
+4. Analyse the START-state counter logic.
+5. Identify why the first data bit is sampled incorrectly.
+6. Correct the RTL timing logic.
+7. Develop a SystemVerilog testbench.
+8. Compare the buggy and corrected waveforms.
+
+## 6. Verification Requirements
+
+The corrected design must:
+
+- Detect the UART start bit.
+- Validate the start bit at approximately its centre.
+- Receive all eight data bits in LSB-first order.
+- Check the stop bit.
+- Generate a data-valid indication after successful reception.
+- Reject false start pulses.
+
+## 7. Expected Outcome
+
+When the transmitter sends 0xA5, the receiver must capture 0xA5.
+
+The corrected implementation must also pass additional test cases to demonstrate reliable reception of different data patterns.
